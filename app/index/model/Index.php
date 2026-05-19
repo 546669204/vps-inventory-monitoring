@@ -8,6 +8,32 @@ class Index extends Model{
     use SoftDelete;
     protected $deleteTime = 'delete_time';
 
+    public static function checkVerifyRule($rule, $body)
+    {
+        $rule = trim((string)$rule);
+        $body = (string)$body;
+
+        if ($rule === '') {
+            return false;
+        }
+
+        if (stripos($rule, 'contains:') === 0) {
+            $needle = substr($rule, 9);
+            return $needle !== '' && strpos($body, $needle) !== false;
+        }
+
+        if (stripos($rule, 'regex:') === 0) {
+            $pattern = substr($rule, 6);
+            return @preg_match($pattern, '') !== false && preg_match($pattern, $body) === 1;
+        }
+
+        if (preg_match('/^([#~\\/]).+\\1[imsxuADSUXJu]*$/', $rule)) {
+            return @preg_match($rule, '') !== false && preg_match($rule, $body) === 1;
+        }
+
+        return strpos($body, $rule) !== false;
+    }
+
     protected function fmtRequest( $request = [] )
     {
         if( empty($request) ) {
@@ -107,7 +133,7 @@ class Index extends Model{
                 file_put_contents(TEMP_PATH . "/debug.txt","------[START]------\n".date("Y-m-d h:i:s")."\n{$curl['RequestHeader']}\n\n{$curl['ResponseHeader']}\n{$curl['Body']}\n------[END]------",FILE_APPEND);
             }
             $str = $curl["Body"];
-            $a = eval($value["vf"]);
+            $a = self::checkVerifyRule($value["vf"], $str);
             $r[] = "{$value['name']} --- " . (($a) ? 'true' : 'false');
             if ($a != $value["stock"]){
                 $index->save(["stock"=>$a],["id"=>$value["id"]]);

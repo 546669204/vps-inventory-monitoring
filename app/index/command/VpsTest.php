@@ -34,7 +34,7 @@ class VpsTest extends Command{
                     file_put_contents(TEMP_PATH . "/debug.txt","------[START]------\n".date("Y-m-d h:i:s")."\n{$curl['RequestHeader']}\n\n{$curl['ResponseHeader']}\n{$curl['Body']}\n------[END]------",FILE_APPEND);
                 }
                 $str = $curl["Body"];
-                $a = eval($value["vf"]);
+                $a = Index::checkVerifyRule($value["vf"], $str);
                 $r[] = "{$value['name']} --- " . (($a) ? 'true' : 'false');
                 if ($a != $value["stock"]){
                     Index::where("id",$value["id"])->update(["stock"=>$a]); //save(["stock"=>$a],["id"=>$value["id"]]);
